@@ -122,14 +122,15 @@ class WorldMap:
 
         def place_resource(res_type, count, max_amount, respawn, tile_id, risk):
             attempts = 0
-            while len([n for n in self.resource_nodes if n.type == res_type]) < count and attempts < 200:
+            current_count = len([n for n in self.resource_nodes if n.type == res_type])
+            while current_count < count and attempts < 200:
                 x = random.randint(0, self.width - 1)
                 y = random.randint(0, self.height - 1)
                 if self.tiles[y][x]["type"] != 7 and self.get_resource_at(x, y) is None:
                     self.resource_nodes.append(ResourceNode(res_type, max_amount, x, y, respawn_days=respawn))
                     self.tiles[y][x]["type"] = tile_id
-                    self.tiles[y][x]["type"] = tile_id
                     self.tiles[y][x]["risk"] = risk
+                    current_count += 1
                 attempts += 1
 
         place_resource("wood", 10, 50, 3, 1, 0.2)
