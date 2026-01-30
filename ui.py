@@ -30,6 +30,13 @@ class UI:
         self.font_huge = pygame.font.Font(None, 95)
         self.camera_x = 0
         self.camera_y = 0
+        self.text_cache = {}
+
+    def render_text_small(self, text, color):
+        key = (text, color)
+        if key not in self.text_cache:
+            self.text_cache[key] = self.font_small.render(text, True, color)
+        return self.text_cache[key]
 
     def draw_menu(self, knowledge):
         y = 150
@@ -225,7 +232,7 @@ class UI:
                     elif struct.type == "wall":
                         icon = "🧱"
                     if icon:
-                        icon_text = self.font_small.render(icon, True, WHITE)
+                        icon_text = self.render_text_small(icon, WHITE)
                         self.screen.blit(icon_text, (center_x - icon_text.get_width()//2, center_y - icon_text.get_height()//2))
         for node in world_map.resource_nodes:
             screen_x = (node.x - self.camera_x) * TILE_SIZE
@@ -246,7 +253,7 @@ class UI:
                     icon = "🌾"
                 elif node.type == "metal":
                     icon = "⚙️"
-                text = self.font_small.render(icon, True, WHITE)
+                text = self.render_text_small(icon, WHITE)
                 self.screen.blit(text, (screen_x + TILE_SIZE//2 - text.get_width()//2,
                                   screen_y + TILE_SIZE//2 - text.get_height()//2))
         if agent:
@@ -281,7 +288,7 @@ class UI:
         ]
         legend_x = 10
         for icon, name in legend_items:
-            text = self.font_small.render(f"{icon} {name}", True, WHITE)
+            text = self.render_text_small(f"{icon} {name}", WHITE)
             bg_rect = pygame.Rect(legend_x - 3, legend_y - 3, text.get_width() + 6, text.get_height() + 6)
             pygame.draw.rect(self.screen, BLACK, bg_rect)
             pygame.draw.rect(self.screen, WHITE, bg_rect, 1)
