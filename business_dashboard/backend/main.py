@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import List
 import asyncio
@@ -59,8 +60,7 @@ def update_setpoint(setpoint_id: int, update: schemas.SetpointUpdate, db: Sessio
 async def generate_ai_report(db: Session = Depends(database.get_db)):
     # Simulating AI report generation
     vehicles = db.query(models.Vehicle).count()
-    plants = db.query(models.PlantArea).all()
-    avg_health = sum(p.health for p in plants) / len(plants) if plants else 0
+    avg_health = db.query(func.avg(models.PlantArea.health)).scalar() or 0
 
     report = f"Raport Systemowy Gemini:\n"
     report += f"- Monitorowana flota: {vehicles} jednostek w rejonie Torunia.\n"
